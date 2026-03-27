@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ders Zaman Planı Yönetimi</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    footer{
+      background-color:#f8f9fa;
+      padding:20px 0;
+      position:fixed;
+      bottom:0;
+      width:100%;
+      text-align:center;
+    }
+    .content{padding-bottom:80px;}
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  {% include "includes/navbar.html" %}
+
+  <!-- İçerik -->
+  <div class="container content mt-5">
+    <h1>Ders Zamanı Ekle</h1>
+
+    <form method="POST" class="card card-body mb-4">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Ekle</button>
+    </form>
+
+    <h3>Tanımlı Ders Zamanları</h3>
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Ders</th>
+          <th>Gün</th>
+          <th>Saat</th>
+          <th>Durum</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in zamanlar %}
+        <tr>
+          <td>{{ item.ders.ad }}</td>
+          <td>{{ item.get_gun_display }}</td>
+          <td>{{ item.baslangic_saat }} – {{ item.bitis_saat }}</td>
+
+          <!-- Durum + Başkan butonları -->
+          <td>
+            {% if item.approved %}
+              <span class="badge bg-success">Onaylı</span>
+            {% else %}
+              <span class="badge bg-secondary">Taslak</span>
+            {% endif %}
+
+            {% if user.role == 'baskan' %}
+              <a href="{% url 'ders_onay_toggle' item.pk %}"
+                 class="btn btn-sm {% if item.approved %}btn-outline-danger{% else %}btn-outline-success{% endif %} ms-2">
+                 {% if item.approved %}Geri Al{% else %}Onayla{% endif %}
+              </a>
+            {% endif %}
+          </td>
+
+          <!-- Sil düğmesi -->
+          <td>
+            <a href="{% url 'ders_zamani_sil' item.pk %}"
+               class="btn btn-sm btn-danger"
+               onclick="return confirm('Bu ders zamanını silmek istediğinizden emin misiniz?');">
+              Sil
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Tanımlı ders zamanı yok.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p class="mb-0">&copy; 2025 Üniversite Ders Programı Yönetimi. Tüm hakları saklıdır.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

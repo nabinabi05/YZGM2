@@ -1,0 +1,132 @@
+{# sinav_programi/templates/sinav_programi/gozetmen_programi.html #}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📋 Sınav Gözetim Programım</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    footer { background-color: #f8f9fa; padding:20px 0; text-align:center; margin-top:50px; }
+    .note-display { white-space: pre-wrap; border:1px solid #dee2e6; padding:8px; border-radius:4px; }
+  </style>
+</head>
+<body>
+
+  {% include "includes/navbar.html" %}
+
+  <div class="container mt-5">
+    <h2 class="mb-4">📋 Sınav Gözetim Programım</h2>
+
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if atamalar %}
+      <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Ders</th>
+              <th>Tür</th>
+              <th>Tarih</th>
+              <th>Saat</th>
+              <th>Derslik</th>
+              <th>Not</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in atamalar %}
+            <tr>
+              <td>{{ a.sinav.ders.kod }} — {{ a.sinav.ders.ad }}</td>
+              <td>{{ a.sinav.get_sinav_turu_display }}</td>
+              <td>{{ a.sinav.tarih|date:"d.m.Y" }}</td>
+              <td>{{ a.sinav.saat|time:"H:i" }} — {{ a.sinav.bitis_saati|time:"H:i" }}</td>
+              <td>
+                {% if a.sinav.derslik %}
+                  {{ a.sinav.derslik.ad }}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td style="min-width:260px;">
+
+                <!-- Onay durumu rozeti -->
+                {% if a.sinav.approved %}
+                  <span class="badge bg-success mb-1">✔︎ Onaylı</span>
+                {% else %}
+                  <span class="badge bg-secondary mb-1">✖︎ Taslak</span>
+                {% endif %}
+
+                <!-- Not varsa göster -->
+                {% if a.note %}
+                  <div class="note-display mb-1">
+                    {{ a.note.text }}
+                  </div>
+                  <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="sinav_id" value="{{ a.sinav.id }}">
+                    <button type="submit" name="delete_note" class="btn btn-sm btn-danger">
+                      Sil
+                    </button>
+                  </form>
+                {% endif %}
+
+                <!-- Not ekleme/düzenleme formu -->
+                <div id="note-form-{{ a.sinav.id }}" class="collapse mt-2">
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="sinav_id" value="{{ a.sinav.id }}">
+                    <div class="mb-1">
+                      <textarea name="text"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Notunuzu buraya yazın…"
+                                {% if not a.sinav.approved %}disabled{% endif %}>{{ a.note.text|default_if_none:"" }}</textarea>
+                    </div>
+                    <button type="submit"
+                            class="btn btn-sm btn-primary"
+                            {% if not a.sinav.approved %}disabled{% endif %}>
+                      Kaydet
+                    </button>
+                  </form>
+                  {% if not a.sinav.approved %}
+                    <div class="text-muted small mt-1">
+                      Bu sınav henüz onaylanmamıştır. Not kaydı yapılamaz.
+                    </div>
+                  {% endif %}
+                </div>
+
+                <!-- Aç/kapa butonu -->
+                <button class="btn btn-sm btn-outline-secondary mt-2"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#note-form-{{ a.sinav.id }}">
+                  {% if a.note %}Düzenle{% else %}Not Ekle{% endif %}
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-info">
+        Henüz size atanmış bir gözetmenlik sınavı bulunmuyor.
+      </div>
+    {% endif %}
+  </div>
+
+  <footer>
+    <div class="container">
+      <p class="mb-0">&copy; 2025 Üniversite Bölüm İşleri Yazılımı</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

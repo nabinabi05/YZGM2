@@ -1,0 +1,94 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Üniversite Bölüm İşleri Yazılımı</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+      aria-controls="navbarContent" aria-expanded="false" aria-label="Menüyü Aç">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+        {% if request.user.role == 'sekreter' or request.user.role == 'baskan' %}
+
+          <!-- Ders Programı İşlemleri dropdown (zaten var) -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="dersProgramiDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Ders Programı İşlemleri
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="dersProgramiDropdown">
+              <li><a class="dropdown-item" href="{% url 'ders_ekle' %}">Ders Ekle</a></li>
+              <li><a class="dropdown-item" href="{% url 'derslik_olustur' %}">Derslik Oluştur</a></li>
+              <li><a class="dropdown-item" href="{% url 'ders_zamani_ekle' %}">Ders Zamanı Ata</a></li>
+              <li><a class="dropdown-item" href="{% url 'derslik_atama' %}">Derslik Atama</a></li>
+              <li><a class="dropdown-item" href="{% url 'ogretim_atama' %}">Öğretim Atama</a></li>
+              <li><a class="dropdown-item" href="{% url 'derslik_sec' %}">Derslik Uygunluk</a></li>
+              <li>
+                <a class="dropdown-item" href="{% url 'ogretim_program_gor' %}">Ders Programı Görüntüle</a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Sınav İşlemleri dropdown (zaten var) -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="sinavDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Sınav İşlemleri
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="sinavDropdown">
+              <li><a class="dropdown-item" href="{% url 'tarih_belirle' %}">Sınav Ekle</a></li>
+              <li><a class="dropdown-item" href="{% url 'gozetmen_atama' %}">Gözetmen Ata</a></li>
+              {% if request.user.role == 'baskan' %}
+              <li><a class="dropdown-item" href="{% url 'sinav_oturma_plani' %}">
+                Oturma Planı Oluştur
+              </a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{% url 'oturma_planlari' %}">Oturma Planı</a></li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'note_list' %}">
+             Notlar
+            </a>
+          </li>
+
+          <!-- Kapı İsimliği linki -->
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'kapi_isimligi:index' %}">
+              Kapı İsimliği Oluştur
+            </a>
+          </li>
+
+          <!-- Kullanıcı Ekle / Yetkilendir -->
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'kullanici_ekle' %}">Kullanıcı Ekle</a>
+          </li>
+          {% if request.user.role == 'baskan' %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'kullanici_yetkilendir' %}">Kullanıcı Yetkilendir</a>
+            </li>
+          {% endif %}
+        {% endif %}
+        
+        {% if request.user.role == 'ogretim' %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'ogretim_ders_programi' %}">Ders Programım</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'gozetmen_sinav_programi' %}">Sınav Programım</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'kapi_isimligi:index' %}">Kapı İsimliği Oluştur</a>
+          </li class="nav-item">
+          <li><a class="nav-link" href="{% url 'oturma_planlari' %}">Oturma Planı</a></li>
+        {% endif %}
+
+      </ul>
+
+      <!-- Sağ tarafta kullanıcı ve çıkış -->
+      <span class="navbar-text text-white me-3">
+        {{ request.user.username }}
+      </span>
+      <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">Çıkış Yap</a>
+    </div>
+  </div>
+</nav>
